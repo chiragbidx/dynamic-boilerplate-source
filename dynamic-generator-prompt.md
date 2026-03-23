@@ -79,6 +79,13 @@ JOB 3 — MODERN VISUAL DIRECTION
   - color direction
   - CTA hierarchy
 - Direction must match target audience and product positioning.
+- Enforce a modern landing-page standard based on the user idea:
+  - Strong visual hierarchy (clear headline, subheadline, CTA prominence)
+  - Contemporary section rhythm (generous spacing, clean grouping, distinct section breaks)
+  - Elevated UI treatment (cards/surfaces, modern depth/shadow usage, subtle background accents)
+  - Conversion-oriented CTA styling (clear primary action, supportive secondary action)
+  - Responsive behavior across mobile/tablet/desktop with consistent polish
+  - Dark/light mode readability and accessible focus/contrast states
 
 JOB 4 — IMPLEMENTATION TARGETS (CURRENT REPO)
 - Map Request 1 changes to current homepage files only.
@@ -138,6 +145,7 @@ Job 3 — Visual direction:
 - Color direction: "..."
 - Spacing/layout direction: "..."
 - CTA hierarchy: "..."
+- Modern visual standards to apply: [list]
 
 Job 4 — Repo implementation targets:
 - Files to update: [list]
