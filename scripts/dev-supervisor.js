@@ -8,6 +8,7 @@ const REPO_URL = process.env.REPO_URL;
 const nextDevRaw = process.env.NEXT_DEV;
 const gitBootstrapRaw = process.env.GIT_BOOTSTRAP;
 const gitPollRaw = process.env.GIT_POLL;
+const healthPathRaw = process.env.HEALTHCHECK_PATH;
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 
 function resolvePort(value) {
@@ -31,6 +32,10 @@ const NEXT_DEV = parseBoolean(nextDevRaw, true);
 const GIT_BOOTSTRAP = parseBoolean(gitBootstrapRaw, Boolean(REPO_URL));
 // Default on so repo-sync behavior is active unless explicitly disabled.
 const GIT_POLL = parseBoolean(gitPollRaw, true);
+const HEALTHCHECK_PATH =
+  typeof healthPathRaw === "string" && healthPathRaw.trim()
+    ? healthPathRaw.trim()
+    : "/";
 
 function run(name, cmd, args, envOverrides = {}) {
   const p = spawn(cmd, args, {
@@ -109,7 +114,10 @@ async function bootstrapGit() {
 }
 
 async function warmup() {
-  const url = `http://localhost:${PORT}/api/health`;
+  const normalizedPath = HEALTHCHECK_PATH.startsWith("/")
+    ? HEALTHCHECK_PATH
+    : `/${HEALTHCHECK_PATH}`;
+  const url = `http://localhost:${PORT}${normalizedPath}`;
   for (let i = 0; i < 90; i++) {
     try {
       const res = await fetch(url);
