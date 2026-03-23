@@ -1,171 +1,112 @@
 # RULES.md — Change Boundaries & Placement (Current Repo)
 
-This repository is a **Next.js App Router frontend starter** with typed content contracts and shadcn-based UI primitives.
+This repository is a homepage-first Next.js App Router starter.
 
-The current codebase does **not** include NestJS, dashboard/auth flows, database models, route handlers, Prisma/Drizzle schemas, background workers, or middleware guards.
+## 1) Scope and Source of Truth
 
-If requested work assumes those systems, stop and align scope before editing.
+- Use `README.md` for operational setup and runtime behavior.
+- Use `FILES.md` for structural index and file ownership.
+- This file defines edit boundaries and safe change policy.
+- Do not assume missing backend architecture.
 
-## 1) Source of Truth and Scope
+## 2) Current Product Shape
 
-- This file defines placement and change boundaries for code edits.
-- `README.md` is the operational manual; use it with this file.
-- `FILES.md` is the structural index; use it to locate edit targets.
-- If requirements conflict with current repository reality, do not infer missing systems.
+- One public homepage route: `app/page.tsx`.
+- Current visible surfaces:
+  - `components/Navbar.tsx` (includes theme toggle)
+  - `components/HeroSection.tsx`
+- No active app-level auth routes, dashboard routes, or API routes.
+- No active app-level DB model integration in route runtime.
 
-## 2) Routing & Placement
+## 3) Routing & Component Placement
 
 ### Route Ownership
 
-- Root route composition lives in `app/page.tsx`.
-- Global shell and providers live in `app/layout.tsx`.
-- Global style tokens and base styles live in `app/globals.css`.
+- Root composition: `app/page.tsx`
+- Global wrappers/providers: `app/layout.tsx`
+- Global styles: `app/globals.css`
 
-### Component Placement
+### Component Ownership
 
-- Feature/presentation sections live in `components/`.
-- Theme helpers live in `components/theme/`.
-- Shared primitives live in `components/ui/`.
-- Utility helpers live in `lib/`.
+- Navbar branding/theme trigger: `components/Navbar.tsx`
+- Hero content/layout/CTAs: `components/HeroSection.tsx`
+- Theme runtime primitives: `components/theme/*`
+- Shared UI primitives: `components/ui/*`
+- Shared helpers: `lib/*`
 
-### Content Placement
+### Content Contract Note
 
-- User-facing copy belongs in `content/content.ts`.
-- Keep content keys and exported type contracts stable unless explicitly changing schema.
-- Components should consume content via `getContent()`.
+- `content/content.ts` was removed.
+- Current homepage copy is local to component files.
+- If reintroducing centralized copy, do it deliberately and update this file + `FILES.md` together.
 
-### Script Placement
+## 4) Server vs Client Rules
 
-- Local automation scripts live in `scripts/`.
-- Current scripts:
-  - `scripts/db-init.js` (future DB bootstrap; inactive until DB stack is added)
-  - `scripts/dev-supervisor.js`
-  - `scripts/git-poll.js`
-  - `scripts/commandRunner.js`
-  - `scripts/error-reporter.ts`
-  - `scripts/generate-section.mjs`
-  - `scripts/setup-env.mjs`
+1. `app/*` files are Server Components by default.
+2. Add `"use client"` only for hooks/browser APIs/event handlers.
+3. Keep server-only logic out of client files.
+4. Keep client/server concerns split when possible.
 
-## 3) Component Ownership Map (Edit Targets)
+## 5) UI Primitive Boundaries
 
-- Home layout/composition/order: `app/page.tsx`
-- Root metadata/theme wrapper: `app/layout.tsx`
-- Global theme/color tokens and base styles: `app/globals.css`
-- Hero UI/layout: `components/HeroSection.tsx`
-- Navbar branding/labels: `components/Navbar.tsx`
-- Theme provider integration: `components/theme/theme-provider.tsx`
-- Theme toggle interaction: `components/theme/theme-toggle.tsx`
-- Shared class merge helper: `lib/utils.ts`
-- Content text and typed content model: `content/content.ts`
+- `components/ui/*` are shared primitives.
+- Do not patch primitives for one-off page-only styles.
+- Prefer styling at feature component level first.
+- Change primitive internals only when global behavior change is intended.
 
-## 4) UI Primitive Boundaries
+## 6) Script Contracts
 
-- `components/ui/*` are shared primitives; treat as restricted.
-- Do not modify primitives for one-off feature styling.
-- Edit `components/ui/*` only when the change is intentionally global and all consumers are validated.
-- Prefer passing className/variant props from feature components before altering primitive internals.
+Current scripts in `scripts/`:
 
-## 5) Server vs Client Component Rules (App Router)
+- `commandRunner.js`: serialized command execution with timeout/lock.
+- `db-init.js`: future DB migration/bootstrap utility.
+- `dev-supervisor.js`: process supervisor for Next.js + warmup + optional git bootstrap/poll.
+- `error-reporter.ts`: browser error reporting helper.
+- `generate-section.mjs`: section scaffold helper (currently references removed `content/content.ts`; treat as outdated until fixed).
+- `git-poll.js`: optional git polling updater.
+- `setup-env.mjs`: `.env.local` scaffold helper.
 
-1. Files in `app/` are Server Components by default.
-2. Add `"use client"` only when required for hooks, browser APIs, or event handlers.
-3. Keep server-only concerns (env access, server actions, backend calls) out of client components.
-4. Do not import hooks into server components.
-5. Avoid mixing client and server concerns in the same file when splitting is clearer.
+Script change policy:
 
-## 6) Content Contract Rules
+- Edit scripts only when task scope requires infrastructure/runtime behavior updates.
+- Keep script edits deterministic and minimal.
+- Do not silently repurpose script intent.
 
-- `content/content.ts` is the canonical content contract.
-- Preserve exported types unless a schema update is intentional and all consumers are updated.
-- For text-only edits, change values only.
-- For schema edits:
-  1. Update the relevant content type.
-  2. Update `SiteContent`.
-  3. Update `defaultContent`.
-  4. Update all consuming components.
+## 7) Future DB Placeholder Contract
 
-## 7) Script Contract Rules
-
-### `scripts/generate-section.mjs`
-
-- Purpose: scaffold a new `components/<Name>Section.tsx` file.
-- Keep generation deterministic.
-- Keep output aligned with `content/content.ts` + `app/page.tsx` integration flow.
-
-### `scripts/setup-env.mjs`
-
-- Purpose: create `.env.local` if missing.
-- Do not write secrets.
-- Keep behavior idempotent.
-
-### Script Change Policy
-
-- Do not modify scripts unless task scope requires script behavior changes.
-- Script edits should prioritize clarity and safety, not feature logic.
+- `scripts/db-init.js` and `.github/workflows/init-db.yml` are intentionally retained for future DB onboarding.
+- `DATABASE_URL` is reserved for future DB use and is not required for current homepage runtime.
+- Do not wire DB migration paths into default local page development flow unless DB artifacts are added in scope.
 
 ## 8) Configuration Boundaries
 
-### Allowed Config Touch Points
+Allowed configuration touchpoints:
 
-- `next.config.mjs` for Next.js behavior changes.
-- `tsconfig.json` for TypeScript/compiler and alias settings.
-- `tailwind.config.ts` for design tokens/plugins/content globs.
-- `components.json` for shadcn generator behavior.
+- `package.json`
+- `next.config.mjs`
+- `tsconfig.json`
+- `tailwind.config.ts`
+- `postcss.config.mjs`
+- `components.json`
+- Deployment/runtime files (`Dockerfile`, `railway.json`, `railpack.json`)
 
-### Critical Safety Note
+## 9) Critical Safety Notes
 
-- `postcss.config.mjs` currently contains suspicious appended obfuscated content.
-- Treat this as a sensitive file.
-- Do not make blind edits to obfuscated segments.
-- If PostCSS config is being changed, isolate and preserve known-good config and explicitly remove/replace unsafe payload with review.
+- Do not invent missing architecture (dashboard/auth/API/ORM) in docs or code by default.
+- Keep secrets out of source control.
+- `postcss.config.mjs` has previously contained suspicious appended content; treat edits there as sensitive and review carefully.
 
-## 9) Naming & Conventions
+## 10) Quick Checks Before Editing
 
-- TypeScript for source files.
-- Components: PascalCase filenames (for example `HeroSection.tsx`).
-- Content files: camelCase (for example `content.ts`).
-- Scripts: kebab-case `.mjs` (for example `setup-env.mjs`).
-- Keep one logical change per commit.
+1. Homepage composition change? Edit `app/page.tsx`.
+2. Branding/theme-toggle change? Edit `components/Navbar.tsx`.
+3. Hero message/CTA/layout change? Edit `components/HeroSection.tsx`.
+4. Global theming/styling change? Edit `app/globals.css` and relevant theme/ui files.
+5. Runtime behavior change in deployment containers? Edit `scripts/dev-supervisor.js` and deployment configs.
 
-## 10) Adding a New Home Section
+## 11) Non-Negotiable Rules
 
-1. Add/extend content type and defaults in `content/content.ts`.
-2. Create `components/<Name>Section.tsx` (or use `node scripts/generate-section.mjs <Name>`).
-3. Import and render the section in `app/page.tsx`.
-4. Reuse `components/ui/*` primitives instead of duplicating control patterns.
-
-## 11) What Is Not Implemented (Do Not Assume)
-
-The following are **not present** in current repo and must not be referenced as existing contracts:
-
-- NestJS module/controller/service architecture
-- Auth routes and session system
-- Dashboard route groups
-- API route handlers under `app/api/*`
-- Database schema/migrations (Prisma/Drizzle)
-- Queues/workers/schedulers
-- Middleware guards
-
-If work requires these, define and approve explicit implementation scope first.
-
-## 12) Future DB Placeholder Contract
-
-- `scripts/db-init.js` is intentionally kept for future database onboarding.
-- `DATABASE_URL` is reserved for future use and is not required for current app runtime.
-- Do not wire DB initialization into current default dev/build flows until DB artifacts (schema, migrations, ORM config) are introduced.
-
-## 13) Quick Checks Before Editing
-
-1. Is this change text/content only? Edit `content/content.ts` values.
-2. Is this change section layout/UI? Edit target file in `components/`.
-3. Is this route composition/layout? Edit `app/page.tsx` or `app/layout.tsx`.
-4. Is this primitive-wide behavior? Edit `components/ui/*` only with global intent.
-5. Does request assume missing backend/auth/db systems? Stop and clarify before coding.
-
-## 14) Non-Negotiable Rules
-
-- Do not invent missing architecture.
-- Do not move files to new structures without explicit scope approval.
-- Do not introduce broad rewrites for localized tasks.
-- Prefer minimal diffs with clear ownership.
-- Keep behavior stable unless change request explicitly requires behavior change.
+- Prefer minimal diffs.
+- Do not move or rename core files without explicit scope.
+- Do not refactor unrelated modules while solving localized tasks.
+- If request assumes absent architecture, stop and clarify implementation scope.
