@@ -1,10 +1,19 @@
-import { getContent } from "@/content/content";
 import { Button } from "@/components/ui/button";
 import { Triangle } from "lucide-react";
 
-export const HeroSection = () => {
-  const { hero } = getContent();
+const hero = {
+  heading: "To get started, chat with AI.",
+  description: "Looking for a starting point or more instructions?",
+  hintBefore: "Head over to ",
+  hintBold1: "Templates",
+  hintBetween: " or the ",
+  hintBold2: "Learning",
+  hintAfter: " center.",
+  primaryCta: "Deploy Now",
+  secondaryCta: "Documentation",
+};
 
+export const HeroSection = () => {
   return (
     <section className="flex flex-1 flex-col items-center justify-center px-6 text-center">
       <h1 className="max-w-xl text-[28px] font-bold leading-[1.25] tracking-tight sm:text-[36px]">

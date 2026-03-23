@@ -1,8 +1,23 @@
 # Dynamic Boilerplate Source
 
-Production-oriented **Next.js App Router** starter with typed content contracts, reusable UI primitives, pnpm-based builds, and container/runtime automation scripts.
+Production-oriented **Next.js App Router** starter focused on building and iterating a modern landing page from a minimal baseline.
 
 This README is the primary operational reference for current repository behavior.
+
+## Main Focus
+
+This template is intentionally an **absolute starter app** with one homepage.
+
+Primary focus:
+
+- Build a real, modern, high-quality landing page
+- Keep the structure simple so teams can iterate quickly
+- Grow features over time from this clean foundation
+
+Optional growth path:
+
+- If users want to evolve it into a SaaS app, they can extend it using the existing frontend/tooling foundation and additional libraries
+- Planned database direction is **PostgreSQL**
 
 ## Current Reality (Do Not Assume Missing Systems)
 
@@ -23,7 +38,7 @@ Future-facing DB utilities are intentionally present:
 - `scripts/db-init.js`
 - `.github/workflows/init-db.yml`
 
-Treat these as placeholders for future database onboarding, not active runtime requirements for the current UI app.
+Treat these as placeholders for future PostgreSQL onboarding, not active runtime requirements for the current UI app.
 
 ## Stack
 
@@ -216,7 +231,7 @@ Current app runtime requires no mandatory DB/auth env var to render the home rou
 
 Known optional/future variables:
 
-- `DATABASE_URL` (future DB flow via `scripts/db-init.js`)
+- `DATABASE_URL` (future PostgreSQL connection URL used by `scripts/db-init.js`)
 - `DB_MIGRATE_ATTEMPTS`, `DB_MIGRATE_RETRY_MS`, `DB_MIGRATE_CONNECT_TIMEOUT_SEC` (future DB migration controls)
 - `PGCONNECT_TIMEOUT`, `DATABASE_SSL` (future DB connectivity controls)
 - `REPO_URL`, `PREVIEW_BRANCH`, `GIT_POLL_INTERVAL`, `GIT_BOOTSTRAP`, `GIT_POLL`, `NEXT_DEV`, `HEALTHCHECK_PATH`, `PORT` (supervisor/git-poll behavior)
