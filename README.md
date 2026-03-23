@@ -1,500 +1,248 @@
-# Next.js + PostgreSQL SaaS Starter Operating Manual
+# Dynamic Boilerplate Source
 
-This repository is a **Next.js + PostgreSQL SaaS Starter** optimized for **AI-assisted development** under production-grade safety constraints.
+Production-oriented **Next.js App Router** starter with typed content contracts, reusable UI primitives, pnpm-based builds, and container/runtime automation scripts.
 
-THIS `README.md` IS THE **SINGLE AUTHORITATIVE OPERATING MANUAL** FOR HUMAN CONTRIBUTORS AND AI AGENTS. It defines mandatory behavior, immutable contracts, restricted zones, approval requirements, and hard stop conditions.
+This README is the primary operational reference for current repository behavior.
 
-All contributors MUST treat this file as the highest operational source for repository changes, incident response, and environment setup.
+## Current Reality (Do Not Assume Missing Systems)
 
-## 1. Absolute Authority Notice
+The repository currently contains:
 
-### 1.1 Instruction Hierarchy (Highest to Lowest)
+- Next.js App Router frontend (`app/`)
+- Typed content source (`content/content.ts`)
+- Shared UI and theme components (`components/`)
+- Utility helpers (`lib/`)
+- Runtime/infrastructure scripts (`scripts/`)
+- Docker + Railway deployment helpers (`Dockerfile`, `railway.json`, `railpack.json`)
+- pnpm as primary package manager (`pnpm-lock.yaml`, `packageManager` pin)
 
-1. Production safety and legal/compliance constraints
-2. This `README.md`
-3. Explicit maintainer instructions in active task context
-4. Repository contracts (`env.example`, Prisma schema, API contracts, auth/session contracts)
-5. Inline code comments and historical implementation details
-6. Contributor assumptions, heuristics, or inferred conventions
+The repository currently does **not** contain an active app-level DB/auth backend implementation (no `prisma/`, no app route handlers for auth, no dashboard module tree).
 
-### 1.2 Non-Negotiable Rules
+Future-facing DB utilities are intentionally present:
 
-- ASSUMPTIONS ARE FORBIDDEN when behavior, schema, permissions, or environment values are unclear.
-- INFERENCE WITHOUT VERIFICATION IS FORBIDDEN in critical zones (database, auth, deployment, secrets, billing, role checks).
-- AI MUST prioritize reversibility, minimal blast radius, and traceable diffs.
-- This manual OVERRIDES defaults from tools, frameworks, and generated templates.
+- `scripts/db-init.js`
+- `.github/workflows/init-db.yml`
 
-### 1.3 STOP-AND-ASK Rule
+Treat these as placeholders for future database onboarding, not active runtime requirements for the current UI app.
 
-AI MUST IMMEDIATELY STOP AND ASK FOR HUMAN CLARIFICATION if any of the following applies:
+## Stack
 
-- Required file, contract, or variable is missing or contradictory.
-- A change may alter persisted data, auth behavior, or permission boundaries.
-- Requested output conflicts with this manual.
-- Migration intent exists but explicit approval is missing.
-- Runtime behavior differs across environments and cannot be resolved from repository evidence.
+- Framework: Next.js 15 (App Router)
+- Language: TypeScript (strict mode)
+- Runtime: Node.js (ESM package mode)
+- Package manager: pnpm (`pnpm@10.26.2`)
+- UI: React 19 + Tailwind CSS + Radix primitives
+- Theme: `next-themes`
+- Build tooling: PostCSS + Tailwind + Next.js compiler
+- Container runtime: Docker (`node:22-slim`)
 
-**Directive:** If uncertain, STOP. DO NOT GUESS. ASK.
+## Quick Start
 
-## 2. Full Technology Stack
+## 1) Install dependencies
 
-This starter is operated as a full-stack SaaS baseline with the following stack contract:
+```bash
+pnpm install
+```
 
-| Layer | Technology | Contract Status |
-|---|---|---|
-| Frontend framework | Next.js (App Router) | Required |
-| Runtime | Node.js | Required |
-| Language | TypeScript | Required |
-| Database | PostgreSQL | Required |
-| ORM | Prisma | Required |
-| Authentication | NextAuth or custom auth service | Required (one explicit implementation) |
-| Containerization | Docker | Required |
-| Automation | Repository scripts in `scripts/` | Required |
+## 2) Run development server
 
-### 2.1 Baseline Operational Expectations
+```bash
+pnpm run dev
+```
 
-- Next.js App Router conventions govern route layout and server/client boundaries.
-- Node.js version MUST be pinned by project policy (via `.nvmrc`, engines, CI, or deployment config).
-- TypeScript strictness MUST remain enabled unless explicitly approved.
-- PostgreSQL is the only supported relational datastore unless architecture approval is granted.
-- Prisma is the authoritative ORM and schema interface.
-- Authentication MUST be explicit; no “temporary open mode” in committed code.
-- Docker image build MUST remain deterministic and secret-safe.
-- Scripts are operational infrastructure, not feature business logic.
+## 3) Build for production
 
-## 3. System Philosophy
+```bash
+pnpm run build
+pnpm run start
+```
 
-This repository is governed by the following engineering priorities:
+## 4) Lint
 
-1. **STABILITY > CLEVERNESS**
-2. **DATA SAFETY > UI SPEED**
-3. **EXPLICIT > IMPLICIT**
-4. **MINIMAL DIFFS > REWRITES**
-5. **CONTRACTS > CONVENIENCE**
-6. **AI MUST BEHAVE LIKE A SENIOR PRODUCTION ENGINEER**
+```bash
+pnpm run lint
+```
 
-### 3.1 Enforcement Implications
+Note: first-time lint may prompt for ESLint setup if no ESLint config is committed.
 
-- Prefer additive, local, reviewable changes over broad refactors.
-- Preserve external contracts unless a change request explicitly approves breakage.
-- Optimize for operational clarity, not novelty.
-- Every risky change must include rollback logic or an explicit rollback note.
-
-## 4. Project Structure (Source of Truth)
-
-The canonical expected structure for this SaaS starter is:
+## Directory Guide
 
 ```text
 .
-├── app/                          # Next.js App Router entries, layouts, routes, server actions
-├── components/                   # Reusable UI and feature components
-├── lib/                          # Shared server/client utility modules and domain helpers
-├── prisma/
-│   ├── schema.prisma             # Prisma data model and datasource/generator contract
-│   └── migrations/               # Generated migration history (read-only to humans/AI)
+├── app/
+│   ├── layout.tsx                # Root layout + ThemeProvider wiring + metadata
+│   ├── page.tsx                  # Home route composition (Navbar + HeroSection + footer)
+│   └── globals.css               # Global CSS variables + Tailwind base layers
+├── components/
+│   ├── Navbar.tsx                # Brand header (content-driven)
+│   ├── HeroSection.tsx           # Main hero block (content-driven)
+│   ├── theme/
+│   │   ├── theme-provider.tsx    # next-themes provider wrapper
+│   │   └── theme-toggle.tsx      # Theme toggle client component
+│   └── ui/                       # Shared Radix/shadcn-style primitives
+├── content/
+│   └── content.ts                # Typed content schema + default copy + getContent()
+├── lib/
+│   └── utils.ts                  # cn() helper (clsx + tailwind-merge)
 ├── scripts/
-│   ├── db-init.js                # Database initialization orchestration
-│   ├── dev-supervisor.js         # Local multi-process/dev orchestration
-│   └── git-poll.js               # Repository synchronization/polling automation
-├── public/                       # Static assets
-├── styles/                       # Global and shared styling primitives
-├── env.example                   # Canonical environment variable contract
-├── Dockerfile                    # Container build contract
-├── next.config.js                # Next.js runtime/build config contract
-└── package.json                  # Scripts, dependency graph, and runtime metadata
+│   ├── commandRunner.js          # Serialized command execution helper with timeout/lock
+│   ├── db-init.js                # Future DB migration bootstrap utility
+│   ├── dev-supervisor.js         # Runtime supervisor (next + warmup + git bootstrap/poll)
+│   ├── error-reporter.ts         # Browser error reporter helper
+│   ├── generate-section.mjs      # Section scaffolding script
+│   ├── git-poll.js               # Poll-based git sync helper
+│   └── setup-env.mjs             # Creates .env.local scaffold
+├── .github/workflows/
+│   └── init-db.yml               # Manual DB init workflow (future DB use)
+├── Dockerfile                    # Container build/runtime definition
+├── railway.json                  # Railway start command
+├── railpack.json                 # Railpack cache/install config
+├── package.json                  # Scripts + deps + package manager pin
+├── pnpm-lock.yaml                # Primary lockfile
+└── README.md
 ```
 
-### 4.1 Repository Variant Handling
+## Content-First Editing Contract
 
-If file naming differs (for example `next.config.mjs` instead of `next.config.js`), treat it as a format variant of the same contract.
+User-visible text should be edited in `content/content.ts` first.
 
-- DO NOT create duplicate config files to “satisfy structure” without explicit approval.
-- DO NOT move files solely for stylistic reasons.
-- If required canonical files are missing for the intended deployment topology, STOP AND ASK.
+Current content model:
 
-### 4.2 Current-Tree Reconciliation Rule
+- `SiteContent`
+  - `hero: HeroContent`
+  - `navbar: NavbarContent`
 
-When current repository contents diverge from canonical structure:
+Consumption pattern:
 
-1. Preserve current behavior first.
-2. Propose structural alignment as a separate, explicitly approved change.
-3. Do not silently introduce databases, auth providers, or migration folders.
+- Components call `getContent()` and render typed fields.
 
-## 5. Environment Variable Contract
+When adding a new home section:
 
-`env.example` is the **single source of truth** for environment keys.
+1. Extend content types/defaults in `content/content.ts`
+2. Add `components/<Name>Section.tsx`
+3. Compose it in `app/page.tsx`
 
-### 5.1 Mandatory Rules
+## Server/Client Boundary Rules
 
-- AI MUST NOT invent environment variable names.
-- AI MUST NOT remove existing keys without explicit approval.
-- AI MUST NOT repurpose keys for unrelated values.
-- Secrets MUST NEVER be committed.
-- `.env*` files containing real credentials MUST remain untracked.
+- `app/*` files are Server Components by default.
+- Add `"use client"` only for browser APIs, hooks, or event-driven interactivity.
+- Keep secret/env-dependent logic server-side.
+- Do not mix server-only logic into client components.
 
-### 5.2 Setup Procedure
+## Scripts Contract
+
+## `scripts/dev-supervisor.js`
+
+Main runtime process in Docker/Railway setup.
+
+Behavior summary:
+
+- Starts Next.js (`dev --turbo` by default; `start` when `NEXT_DEV=false`)
+- Optional repo bootstrap when `.git` is missing and `REPO_URL` is provided
+- Optional git polling process (`GIT_POLL=true` default)
+- Warmup probe against configurable `HEALTHCHECK_PATH` (default `/`)
+
+Environment knobs:
+
+- `PORT` (default `3000`)
+- `NEXT_DEV` (default `true`)
+- `GIT_BOOTSTRAP` (default `Boolean(REPO_URL)`)
+- `GIT_POLL` (default `true`)
+- `PREVIEW_BRANCH` (default `main`)
+- `REPO_URL` (optional)
+- `HEALTHCHECK_PATH` (default `/`)
+
+## `scripts/git-poll.js`
+
+- Polls `origin/<branch>` and pulls updates when SHA changes
+- Disables itself on auth failures
+- Stops if `.git` is absent
+
+## `scripts/commandRunner.js`
+
+- Executes one command at a time (lock)
+- Adds timeout + SIGTERM/SIGKILL escalation
+- Normalizes plain `npm <script>` calls into `npm run <script>` where needed
+
+## `scripts/db-init.js` (Future DB use)
+
+- Expects `DATABASE_URL`
+- Validates Drizzle migration journal consistency
+- Runs drizzle migrations with retries
+- Intended for future DB-enabled deployments and manual workflow execution
+
+## `scripts/setup-env.mjs`
+
+- Creates `.env.local` if missing
+- Adds starter placeholder keys only
+
+## `scripts/generate-section.mjs`
+
+- Scaffolds `components/<SectionName>Section.tsx`
+- Prints required follow-up steps for content + page composition
+
+## Deployment
+
+## Docker
+
+Build and run locally:
 
 ```bash
-# 1) Copy canonical contract
-cp env.example .env.local
-
-# 2) Populate values manually (human-controlled secrets)
-# Edit .env.local with provider-issued credentials
-
-# 3) Validate app startup after setting values
-pnpm run dev
+docker build -t dynamic-boilerplate-source .
+docker run --rm -p 3000:3000 dynamic-boilerplate-source
 ```
 
-### 5.3 Environment Validation
+Dockerfile behavior:
 
-- Missing required variable at runtime MUST fail fast with explicit error.
-- Silent fallback defaults for secrets are FORBIDDEN.
-- Production-only secrets MUST NOT be required for local lint/typecheck unless necessary.
+- Base image: `node:22-slim`
+- Installs `git` and certificates
+- Enables `pnpm@10.26.2` via corepack
+- Installs with `pnpm-lock.yaml`
+- Launches `node scripts/dev-supervisor.js`
 
-### 5.4 Secret Handling
+## Railway
 
-- Never print secrets in logs, test output, or CI traces.
-- Never embed secrets in Docker layers.
-- Never expose secret values in client bundles.
+- `railway.json` start command: `node scripts/dev-supervisor.js`
+- `railpack.json` provides cache/install metadata
 
-## 6. Database & Prisma Rules (CRITICAL ZONE)
+## Vercel
 
-Database behavior is a HIGH-RISK operational zone.
+- App Router build/start paths are Vercel-compatible
+- Ensure runtime env vars are set in platform config
 
-### 6.1 Protected Artifacts
+## Environment Variables
 
-- `prisma/schema.prisma` is **READ-ONLY BY DEFAULT**.
-- `prisma/migrations/` is **NEVER EDITABLE** by hand.
-- Hand-written SQL migration files are FORBIDDEN.
+Current app runtime requires no mandatory DB/auth env var to render the home route.
 
-### 6.2 Allowed vs Forbidden Schema Changes
+Known optional/future variables:
 
-| Change Type | Default | Notes |
-|---|---|---|
-| Add optional column | Propose only | Requires migration plan approval |
-| Add required column | Propose only | Must include backfill strategy |
-| Drop column/table | Forbidden by default | Requires explicit, high-risk approval |
-| Rename field/model | Forbidden by default | Requires compatibility and migration plan |
-| Change enum values | Propose only | Must evaluate existing data impact |
-| Add index | Propose only | Include performance rationale |
-| Edit existing migration files | Forbidden | Never rewrite history |
-| Create migration via Prisma tooling | Approval required | Only after proposal acceptance |
+- `DATABASE_URL` (future DB flow via `scripts/db-init.js`)
+- `DB_MIGRATE_ATTEMPTS`, `DB_MIGRATE_RETRY_MS`, `DB_MIGRATE_CONNECT_TIMEOUT_SEC` (future DB migration controls)
+- `PGCONNECT_TIMEOUT`, `DATABASE_SSL` (future DB connectivity controls)
+- `REPO_URL`, `PREVIEW_BRANCH`, `GIT_POLL_INTERVAL`, `GIT_BOOTSTRAP`, `GIT_POLL`, `NEXT_DEV`, `HEALTHCHECK_PATH`, `PORT` (supervisor/git-poll behavior)
 
-### 6.3 Mandatory Schema Change Process
+## Safety Notes
 
-1. Propose change in plain language with impact summary.
-2. Enumerate affected models, queries, and API surfaces.
-3. Define migration strategy and rollback strategy.
-4. Obtain explicit approval.
-5. Apply Prisma-managed migration generation.
-6. Validate in local environment before merge.
+- Never commit real secrets.
+- `.env` is currently present in the repository root; treat this as sensitive and rotate/remove secrets if it contains production credentials.
+- `.gitignore` ignores `.env*.local` but does not ignore `.env`.
 
-### 6.4 Prohibited Operations
+## Quality Gates
 
-- `prisma db push` against shared/staging/production without explicit approval.
-- Manual edits inside migration SQL history.
-- Any destructive migration without documented backup/restore path.
-
-## 7. API Routes & Server Actions Contract
-
-API routes and server actions define behavioral contracts consumed by clients and automation.
-
-### 7.1 Contract Immutability
-
-- Request/response shapes are IMMUTABLE by default.
-- Error envelope formats are IMMUTABLE by default.
-- Authentication/authorization checks MUST remain enforced.
-
-### 7.2 Validation Requirements
-
-- All inputs MUST be validated before business logic execution.
-- Validation failures MUST return explicit, non-leaky errors.
-- Trusting client-submitted role, tenant, or user identity is FORBIDDEN.
-
-### 7.3 MAY vs MUST NOT Rules
-
-| Category | MAY | MUST NOT |
-|---|---|---|
-| API evolution | Add backward-compatible fields | Remove or rename existing required fields silently |
-| Server actions | Add new action with explicit auth checks | Bypass auth because action is “internal” |
-| Error handling | Return typed, structured errors | Return raw stack traces to clients |
-| Performance | Add caching with invalidation policy | Cache user-scoped private data without isolation |
-| Security | Introduce rate limits | Trust unauthenticated mutations |
-
-### 7.4 Change Discipline
-
-- Any contract-breaking change requires explicit migration notes for clients.
-- Feature flags are preferred over hard behavior flips.
-
-## 8. Authentication & Authorization Rules
-
-Authentication is a protected subsystem.
-
-### 8.1 Baseline Restrictions
-
-- Auth provider configuration is READ-ONLY BY DEFAULT.
-- Session shape is IMMUTABLE by default.
-- Privilege escalation paths are FORBIDDEN.
-- Role inference from email domain, client flags, or UI state is FORBIDDEN unless explicitly codified and approved.
-
-### 8.2 Authorization Requirements
-
-- Every protected route/action MUST validate authentication state.
-- Role/permission checks MUST execute server-side.
-- Ownership checks MUST be explicit for tenant/user-scoped resources.
-
-### 8.3 Forbidden Patterns
-
-- Client-side-only auth gating for protected mutations.
-- “Temporary admin bypass” commits.
-- Silent fallback to broad access when session claims are missing.
-
-### 8.4 Session Contract
-
-- Session tokens and claims MUST be treated as stable API contracts.
-- Changing claim names/types requires explicit approval and migration notes.
-
-## 9. UI & Component Rules
-
-### 9.1 Editable by Default
-
-- Presentation-level component markup and styling.
-- Non-sensitive copy and layout behavior.
-- Accessibility improvements (labels, keyboard navigation, semantic fixes).
-
-### 9.2 Restricted by Default
-
-- Components that encode auth/permission logic.
-- Components that couple directly to API contract internals.
-- Shared primitives relied on by multiple product surfaces without regression checks.
-
-### 9.3 Client vs Server Component Rules
-
-- Use Server Components by default.
-- Add `"use client"` only when browser APIs, local state interactivity, or client-only hooks are required.
-- Do not migrate Server Components to Client Components for convenience.
-- Secrets and privileged logic MUST remain server-side.
-
-### 9.4 UI Safety Constraints
-
-- Never expose internal IDs, tokens, or sensitive debugging fields in UI.
-- Error messages shown to users MUST avoid infrastructure leakage.
-
-## 10. Scripts Directory Contract
-
-Scripts are infrastructure tooling, not product feature endpoints.
-
-### 10.1 Global Script Rules
-
-- Scripts MAY be refactored for clarity, determinism, and safety only.
-- Scripts MUST remain idempotent where applicable.
-- Scripts MUST produce explicit logs for critical operations.
-- Scripts MUST NOT embed secrets.
-
-### 10.2 `scripts/db-init.js`
-
-Purpose: safe database bootstrapping and readiness setup.
-
-Rules:
-
-- MUST validate required environment variables before execution.
-- MUST fail fast on connection/auth errors.
-- MUST NOT mutate schema outside approved Prisma migration flow.
-- MUST NOT run destructive SQL automatically.
-
-### 10.3 `scripts/dev-supervisor.js`
-
-Purpose: orchestrate local development processes (web, workers, watchers).
-
-Rules:
-
-- MUST handle process lifecycle and exit codes predictably.
-- MUST forward termination signals and clean child processes.
-- MUST avoid hidden retries that mask failures.
-- MUST NOT start production background workers by default.
-
-### 10.4 `scripts/git-poll.js`
-
-Purpose: controlled polling/synchronization helpers for repository state.
-
-Rules:
-
-- MUST be read-oriented by default.
-- MUST NOT auto-commit or auto-push without explicit operator action.
-- MUST NOT overwrite working tree changes.
-- MUST log branch/ref checks with clear timestamps.
-
-## 11. Docker Contract
-
-### 11.1 Dockerfile Restrictions
-
-- Dockerfile is a deployment contract artifact; treat as restricted.
-- Base image changes require explicit approval.
-- Multi-stage optimization changes require functional verification.
-
-### 11.2 Security Rules
-
-- NO secrets baked into image layers.
-- NO copying local `.env*` into build context unless explicitly required and approved.
-- Run as non-root user when operationally feasible.
-
-### 11.3 Runtime Rules
-
-- NO unmanaged background workers started from web container entrypoint.
-- Process model must remain explicit and observable.
-- Health/readiness behavior must remain deterministic.
-
-### 11.4 Build Determinism
-
-- Lockfiles are required for reproducible dependency installation.
-- Avoid unpinned download/install behavior in Docker build stages.
-
-## 12. AI Change Modes
-
-### 12.1 Mode A: Diff-Based (Default)
-
-Use minimal diffs targeting only necessary lines.
-
-Required behavior:
-
-- Preserve unaffected code.
-- Keep public contracts stable.
-- Provide concise justification for each modified file.
-
-### 12.2 Mode B: Full File Replacement (Explicit Only)
-
-Allowed only with explicit instruction.
-
-Required behavior:
-
-- Explain why diff-based edit is unsafe or impractical.
-- Preserve required headers/contracts unless intentionally changed with approval.
-
-### 12.3 Mode C: Multi-File Refactor (Approval + Explanation)
-
-Allowed only after explicit approval.
-
-Required behavior:
-
-- Declare scope before editing.
-- List impacted contracts and regression risks.
-- Provide rollback strategy.
-
-## 13. Change Permission Matrix
-
-| Area | Default Permission | Requires Explicit Approval | Forbidden by Default |
-|---|---|---|---|
-| UI styles and presentational components | Yes | No | No |
-| Content text/copy (non-legal) | Yes | No | No |
-| API response schema changes | No | Yes | Silent breaking changes |
-| Auth provider configuration | No | Yes | Unreviewed provider replacement |
-| Session shape/claims | No | Yes | Removing claims without migration |
-| Prisma schema changes | No | Yes | Direct apply without proposal |
-| `prisma/migrations` edits | No | N/A | Yes |
-| Environment variable additions/removals | No | Yes | Inventing undocumented keys |
-| Docker base image/runtime model | No | Yes | Secret injection, hidden daemons |
-| Build/lint/test scripts | Yes (safe changes) | If behavior-altering | Disabling quality gates silently |
-| Dependency major upgrades | No | Yes | Unreviewed lockfile drift in production path |
-| CI/CD deployment logic | No | Yes | Bypassing required checks |
-
-## 14. Hard Stop Conditions
-
-AI MUST HALT IMMEDIATELY when any condition below is triggered:
-
-1. Requested change conflicts with this manual’s critical safety rules.
-2. Database migration or schema mutation is implied but unapproved.
-3. Auth/session/authorization contract changes are requested without explicit approval.
-4. Secret material appears in logs, diffs, or requested output.
-5. Required environment values are unavailable and cannot be safely mocked.
-6. Deployment target constraints are unknown for a release-impacting change.
-7. Repository state is inconsistent (missing contract files, conflicting configs) and resolution is ambiguous.
-
-When halted, AI must output: precise blocker, impacted area, and exact clarification required.
-
-## 15. Recommended Workflow (Safe Modification Process)
-
-Follow this sequence for all non-trivial changes:
-
-```text
-1. Read README.md (this file) and active task request.
-2. Identify affected contracts (env, API, auth, schema, Docker, scripts).
-3. Classify change mode (Diff / Full File / Multi-File).
-4. If critical zone: prepare proposal before edits.
-5. Implement smallest safe diff.
-6. Run local validation (typecheck/lint/tests/build as applicable).
-7. Verify no secrets or contract regressions.
-8. Summarize files changed, risks, and rollback path.
-```
-
-### 15.1 Suggested Validation Commands
+Recommended validation sequence:
 
 ```bash
-# dependency install
 pnpm install
-
-# static checks
-pnpm run lint
-
-# compile-time and build integrity
 pnpm run build
-
-# local runtime smoke test
 pnpm run dev
 ```
 
-Use additional repository-specific checks when present.
+Use lint after ESLint configuration is fully set up in this repo.
 
-## 16. Deployment Targets
+## Operational Caveat
 
-Supported deployment targets:
+`postcss.config.mjs` should be treated as sensitive and reviewed before making automated transforms, because this file has previously contained unexpected appended content in this project history.
 
-1. **Vercel** for Next.js application hosting.
-2. **Docker-compatible platforms** (container orchestrators, PaaS container runtimes).
-3. **Managed PostgreSQL providers** for durable relational storage.
+## License
 
-### 16.1 Deployment Rules
-
-- Runtime configuration must come from environment variables, not committed files.
-- Build-time and runtime secrets must be platform-managed.
-- Database credentials must use least-privilege accounts.
-- Pre-deploy checks must include schema compatibility validation.
-
-### 16.2 Target-Specific Notes
-
-- Vercel: confirm server/runtime features align with App Router and configured edge/node modes.
-- Docker platforms: ensure container health checks and startup command are explicit.
-- Managed PostgreSQL: enforce SSL requirements and connection pooling strategy as needed.
-
-## 17. License Notice
-
-This repository is part of a template system.
-
-- Usage, redistribution, and sublicensing MAY be restricted by template owner terms.
-- Consumers MUST verify licensing and commercial usage rights before distribution.
-- AI MUST NOT assume permissive reuse rights unless license text explicitly confirms them.
-
-## 18. Operational Commands Reference
-
-```bash
-# local development
-pnpm run dev
-
-# production build
-pnpm run build
-
-# start production server (after build)
-pnpm run start
-
-# lint
-pnpm run lint
-```
-
-If custom automation scripts are introduced, document exact invocation and expected side effects in this file.
-
-## 19. Final Directive
-
-The governing objective of this project is long-lived production reliability under explicit contracts.
-
-All contributors, human and AI, MUST optimize for **stability, safety, and maintainability over speed of modification**.
-
-**PRINCIPLE: IF A CHANGE CANNOT BE MADE SAFELY, IT MUST NOT BE MADE UNTIL CONSTRAINTS ARE EXPLICITLY RESOLVED.**
+Template/reuse rights depend on owner policy. Confirm usage rights before redistribution.
