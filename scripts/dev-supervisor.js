@@ -145,7 +145,9 @@ warmup().catch((err) => console.error("[supervisor] warmup error:", err));
 
 bootstrapGit().catch((err) => {
   const message = err instanceof Error ? err.message : String(err);
-  console.error(`[supervisor] git bootstrap failed:\n${message}`);
+  console.warn(
+    `[supervisor] git bootstrap skipped; continuing without repo sync. Reason: ${message}`
+  );
 });
 
 if (GIT_POLL) {
